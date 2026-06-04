@@ -1,0 +1,103 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
+using AuthService.Data;
+using AuthService.Models.DTOs;
+using AuthService.Models.Entities;
+using AuthService.Services.Interfaces;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+
+namespace AuthService.Services.Implementations;
+
+public class AuthService : IAuthService
+{
+    private readonly authServiceContext _context;
+    private readonly IConfiguration _configuration;
+
+    public AuthService(authServiceContext context, IConfiguration configuration)
+    {
+        _context = context;
+        _configuration = configuration;
+    }
+
+    public async Task<LoginResultDto?> login(loginUserDto loginDetails)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == loginDetails.Username);
+
+        if (user == null) return null;
+
+        if (!BCrypt.Net.BCrypt.Verify(loginDetails.Password, user.Password_hash)) return null;
+
+        var token = this.GenerateJwtToken(user);
+
+        var result = new LoginResultDto
+        {
+            Username = user.Username,
+            Token = token
+        };
+
+        return result;
+
+    }
+
+    public async Task<LoginResultDto?> register(RegisterUserDto registerDetails)
+    {
+        if (registerDetails.Password != registerDetails.ConfirmPassword) return null;
+        var userExists = await _context.Users.FirstOrDefaultAsync(u => u.Username == registerDetails.Username);
+
+        if (userExists != null) return null;
+
+        if (string.IsNullOrEmpty(registerDetails.Password) || registerDetails.Password.Length <= 6) return null;
+
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerDetails.Password);
+
+        var user = new User
+        {
+            Username = registerDetails.Username,
+            Password_hash = passwordHash,
+            Created_at = DateTime.UtcNow
+        };
+
+         _context.Users.Add(user);
+         await _context.SaveChangesAsync();
+
+         var token = this.GenerateJwtToken(user);
+
+         var result = new LoginResultDto
+         {
+             Username = user.Username,
+             Token = token
+         };
+         
+         //publish event with event bus to finance service 
+
+         return result;
+    }
+
+    private string GenerateJwtToken(User user)
+    {
+        var key = Encoding.UTF8.GetBytes(_configuration["Jwt:key"]);
+        var tokenHandler = new JwtSecurityTokenHandler();
+
+        var claims = new[]
+        {
+            new Claim("userId", user.Id.ToString()),
+            new Claim(ClaimTypes.Name, user.Username),
+        };
+
+        var tokenDescriptor = new SecurityTokenDescriptor
+        {
+            Subject = new ClaimsIdentity(claims),
+            Expires = DateTime.UtcNow.AddHours(1),
+            SigningCredentials = new SigningCredentials(
+                new SymmetricSecurityKey(key),
+                SecurityAlgorithms.HmacSha256Signature
+            )
+        };
+
+        var token = tokenHandler.CreateToken(tokenDescriptor);
+        return tokenHandler.WriteToken(token);
+    }
+}

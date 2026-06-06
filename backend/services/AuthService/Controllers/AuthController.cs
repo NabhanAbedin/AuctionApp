@@ -1,6 +1,7 @@
 using AuthService.Models.DTOs;
 using AuthService.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using AuthService.Common;
 
 namespace AuthService.Controllers;
 
@@ -19,17 +20,17 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<LoginResultDto>> Register([FromBody] RegisterUserDto registerDetails)
     {
         var result = await _authService.register(registerDetails);
-        if (result == null) return BadRequest();
+        if (!result.Success) return BadRequest(result.Error);
 
-        return Created("", result);
+        return Created("", result.Data);
     }
 
     [HttpPost("login")]
     public async Task<ActionResult<LoginResultDto>> Login([FromBody] loginUserDto loginDetails)
     {
         var result = await _authService.login(loginDetails);
-        if (result == null) return Unauthorized();
+        if (!result.Success) return Unauthorized(result.Error);
 
-        return Ok(result);
+        return Ok(result.Data);
     }
 }

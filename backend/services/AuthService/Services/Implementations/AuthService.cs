@@ -6,6 +6,7 @@ using AuthService.Data;
 using AuthService.Models.DTOs;
 using AuthService.Models.Entities;
 using AuthService.Services.Interfaces;
+using AuthService.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -22,13 +23,13 @@ public class AuthService : IAuthService
         _configuration = configuration;
     }
 
-    public async Task<LoginResultDto?> login(loginUserDto loginDetails)
+    public async Task<Result<LoginResultDto>> login(loginUserDto loginDetails)
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Username == loginDetails.Username);
 
-        if (user == null) return null;
+        if (user == null) return Result<LoginResultDto>.Fail("Invalid username or password");
 
-        if (!BCrypt.Net.BCrypt.Verify(loginDetails.Password, user.Password_hash)) return null;
+        if (!BCrypt.Net.BCrypt.Verify(loginDetails.Password, user.Password_hash)) return Result<LoginResultDto>.Fail("Invalid username or password");
 
         var token = this.GenerateJwtToken(user);
 
@@ -38,18 +39,18 @@ public class AuthService : IAuthService
             Token = token
         };
 
-        return result;
+        return Result<LoginResultDto>.Ok(result);
 
     }
 
-    public async Task<LoginResultDto?> register(RegisterUserDto registerDetails)
+    public async Task<Result<LoginResultDto>> register(RegisterUserDto registerDetails)
     {
-        if (registerDetails.Password != registerDetails.ConfirmPassword) return null;
+        if (registerDetails.Password != registerDetails.ConfirmPassword) return Result<LoginResultDto>.Fail("Passwords do not match");
         var userExists = await _context.Users.FirstOrDefaultAsync(u => u.Username == registerDetails.Username);
 
-        if (userExists != null) return null;
+        if (userExists != null) return Result<LoginResultDto>.Fail("Username exists already");
 
-        if (string.IsNullOrEmpty(registerDetails.Password) || registerDetails.Password.Length <= 6) return null;
+        if (string.IsNullOrEmpty(registerDetails.Password) || registerDetails.Password.Length <= 6) return Result<LoginResultDto>.Fail("Password does not meet requirements");
 
         var passwordHash = BCrypt.Net.BCrypt.HashPassword(registerDetails.Password);
 
@@ -73,7 +74,7 @@ public class AuthService : IAuthService
          
          //publish event with event bus to finance service 
 
-         return result;
+         return Result<LoginResultDto>.Ok(result);
     }
 
     private string GenerateJwtToken(User user)

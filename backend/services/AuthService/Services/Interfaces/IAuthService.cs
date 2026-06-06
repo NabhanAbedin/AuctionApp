@@ -1,9 +1,10 @@
 using AuthService.Models.DTOs;
+using AuthService.Common;
 
 namespace AuthService.Services.Interfaces;
 
 public interface IAuthService
 {
-    public Task<LoginResultDto?> login(loginUserDto loginDetails);
-    public Task<LoginResultDto?> register(RegisterUserDto registerDetails);
+    public Task<Result<LoginResultDto>> login(loginUserDto loginDetails);
+    public Task<Result<LoginResultDto>> register(RegisterUserDto registerDetails);
 }

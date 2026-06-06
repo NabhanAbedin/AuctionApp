@@ -18,11 +18,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-    <Folder Include="Messaging\" />
-    <Folder Include="Models\DTOs\" />
-    <Folder Include="Services\Implementations\" />
-    <Folder Include="Services\Interfaces\" />
+    <Folder Include="Messaging\Consumers\" />
   </ItemGroup>
 
 </Project>

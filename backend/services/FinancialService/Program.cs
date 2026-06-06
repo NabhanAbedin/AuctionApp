@@ -1,5 +1,7 @@
 using System.Text;
 using FinancialService.Data;
+using FinancialService.Services.Implementations;
+using FinancialService.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -50,6 +52,10 @@ builder.Services.AddDbContext<FinancialServiceContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+
+builder.Services.AddControllers();
+
+builder.Services.AddScoped<IFinancesService, FinancesService>();
 
 var app = builder.Build();
 

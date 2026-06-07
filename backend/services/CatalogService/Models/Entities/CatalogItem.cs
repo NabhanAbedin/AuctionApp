@@ -10,7 +10,7 @@ public class CatalogItem
     
     public string ItemName { get; set; }
     public int StartingBid { get; set; }
-    public int? HighestBid { get; set; }
+    public int? WinningBid { get; set; }
     public Categories Category { get; set; }
     public DateTime PostedDate { get; set; }
     public DateTime StartTime { get; set; }

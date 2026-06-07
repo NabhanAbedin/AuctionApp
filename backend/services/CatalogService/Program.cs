@@ -33,6 +33,7 @@ builder.Services.AddAuthentication(options =>
         };
     });
 
+
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy =>
@@ -56,6 +57,7 @@ builder.Services.AddControllers()
     });
 
 builder.Services.AddScoped<ICatalogService, CatalogsService>();
+
 
 var app = builder.Build();
 

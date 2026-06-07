@@ -56,6 +56,18 @@ public class FinancesController : ControllerBase
 
         return Ok(result.Data);
     }
-    
 
+    [HttpGet("live-auctions")]
+    public async Task<ActionResult<int>> GetBalance()
+    {
+        var userIdClaim = User.FindFirst("userId")?.Value;
+        if (string.IsNullOrEmpty(userIdClaim) || !Guid.TryParse(userIdClaim, out var userId)) return Unauthorized();
+
+        var result = await _service.GetCurrencyAmount(userId);
+        if (!result.Success) return NotFound(result.Error);
+
+        return Ok(result.Data);
+
+    }
+    
 }

@@ -59,7 +59,14 @@ public class FinancesService : IFinancesService
         };
         
         return Result<GetFinancesDto>.Ok(userDto);
-
-
+        
+    }
+    public async Task<Result<int>> GetCurrencyAmount(Guid userId)
+    {
+        var user = await _context.UserBalances
+            .FirstOrDefaultAsync(u => u.UserId == userId);
+        if (user == null) return Result<int>.Fail("User does not exist");
+        
+        return Result<int>.Ok(user.Balance);
     }
 }

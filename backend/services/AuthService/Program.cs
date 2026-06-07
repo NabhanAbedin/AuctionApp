@@ -47,6 +47,8 @@ builder.Services.AddDbContext<authServiceContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
 
+builder.Services.AddControllers();
+
 builder.Services.AddScoped<IAuthService, AuthService.Services.Implementations.AuthService>();
 
 var app = builder.Build();

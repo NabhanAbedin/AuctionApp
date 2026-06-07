@@ -69,6 +69,14 @@
             "Npgsql.EntityFrameworkCore.PostgreSQL": {
               "target": "Package",
               "version": "[9.0.4, )"
+            },
+            "Quartz": {
+              "target": "Package",
+              "version": "[3.18.1, )"
+            },
+            "Quartz.AspNetCore": {
+              "target": "Package",
+              "version": "[3.18.1, )"
             }
           },
           "imports": [

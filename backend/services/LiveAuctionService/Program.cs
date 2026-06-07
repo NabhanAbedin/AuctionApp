@@ -1,10 +1,13 @@
 using System.Text;
 using LiveAuctionService.Data;
 using LiveAuctionService.Hubs;
+using LiveAuctionService.Jobs;
+using LiveAuctionService.Repositories.Implementations;
 using LiveAuctionService.Repositories.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using Quartz;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +36,16 @@ builder.Services.AddAuthentication(options =>
             )
 
         };
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token))
+                    context.Token = token;
+                return Task.CompletedTask;
+            }
+        };
     });
 
 
@@ -42,12 +55,14 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins("http://localhost:5174")
             .AllowCredentials()
-            .AllowAnyHeader()
+            .AllowAnyMethod()
             .AllowAnyHeader();
     });
 });
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
+
 
 builder.Services.AddDbContext<LiveAuctionServiceContext>(options =>
 {
@@ -59,7 +74,28 @@ builder.Services.AddHttpClient("financial", c =>
     c.BaseAddress = new Uri(builder.Configuration["Services:FinancialServiceUrl"]);
 });
 
-builder.Services.AddScoped<ILiveBidRepository, ILiveBidRepository>();
+builder.Services.AddQuartz(q =>
+{
+    var CleanupJobKey = new JobKey("CleanupJob");
+    q.AddJob<CleanupJob>(opts => opts.WithIdentity(CleanupJobKey));
+    q.AddTrigger(opts => opts
+        .ForJob(CleanupJobKey)
+        .WithIdentity("CleanupJob-trigger")
+        .WithCronSchedule("0 0 * * * ?")
+    );
+    
+    var SendAuctionsToServicesJobKey = new JobKey("SendAuctionsToServicesJob");
+    q.AddJob<SendAuctionsToServicesJob>(opts => opts.WithIdentity(SendAuctionsToServicesJobKey));
+    q.AddTrigger(opts => opts
+        .ForJob(SendAuctionsToServicesJobKey)
+        .WithIdentity("CleanupJob-trigger")
+        .WithCronSchedule("0 0 8 * * ?")
+    );
+
+});
+
+builder.Services.AddScoped<ILiveBidRepository, LiveBidRepository>();
+builder.Services.AddScoped<ImessagesRepository, MessagesRepository>();
 
 var app = builder.Build();
 

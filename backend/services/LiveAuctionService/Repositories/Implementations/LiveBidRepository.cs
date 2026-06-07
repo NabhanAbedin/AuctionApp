@@ -1,5 +1,6 @@
 using LiveAuctionService.Common;
 using LiveAuctionService.Data;
+using LiveAuctionService.Models;
 using LiveAuctionService.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,7 +20,7 @@ public class LiveBidRepository : ILiveBidRepository
     public async Task<Result<bool>> UpdateCurrentBid(Guid auctionId, Guid userId, int amount, string token)
     {
         var client = _httpClientFactory.CreateClient("financial");
-        client.DefaultRequestHeaders.Add("Authorization", token);
+        client.DefaultRequestHeaders.Add("Authorization", $"Bearer {token}");
 
         var response = await client.GetAsync("/api/finances/live-auctions");
         if (!response.IsSuccessStatusCode) return Result<bool>.Fail("Could not retrieve user balance");
@@ -33,11 +34,15 @@ public class LiveBidRepository : ILiveBidRepository
         try
         {
             var auctionItem = await _context.LiveAuctions
-                .FromSqlRaw("SELECT * FROM LiveAuctions WITH (UPDLOCK, ROWLOCK) WHERE AuctionID = {0}",
-                    auctionId)
+                .FromSqlRaw("SELECT * FROM \"LiveAuctions\" WHERE \"AuctionId\" = {0} FOR UPDATE", auctionId)
                 .FirstOrDefaultAsync();
             if (auctionItem == null) return Result<bool>.Fail("item does not exist");
-
+            
+            if (auctionItem.HostId == userId) return Result<bool>.Fail("Cannot bid on own item");
+            
+            var now = DateTime.UtcNow;
+            if (now < auctionItem.StartTime || now > auctionItem.EndTime) return Result<bool>.Fail("Cannot place bid after designated times");
+            
             var currentHighest = auctionItem.HighestBid ?? auctionItem.StartingBid;
             if (currentHighest >= amount) return Result<bool>.Fail("The bid you placed does not exceed the current highest bid");
 
@@ -56,5 +61,16 @@ public class LiveBidRepository : ILiveBidRepository
             throw;
         }
         
+    }
+
+    public async Task<Result<LiveAuction>> GetByIdAsync(string auctionId)
+    {
+        var parsedId = Guid.Parse(auctionId);
+
+        var auctionItem = await _context.LiveAuctions
+            .FirstOrDefaultAsync(l => l.AuctionId == parsedId);
+        if (auctionItem == null) return Result<LiveAuction>.Fail("Auction item does not exist");
+        
+        return Result<LiveAuction>.Ok(auctionItem);
     }
 }

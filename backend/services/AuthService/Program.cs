@@ -89,8 +89,9 @@ await setupChannel.ExchangeDeclareAsync(
 );
 
 await setupChannel.QueueDeclareAsync("users.finances", durable: true, exclusive: false, autoDelete: false);
-
 await setupChannel.QueueBindAsync("users.finances", "users", routingKey: "users.created.finances");
+
+await setupChannel.CloseAsync();
 
 
 app.UseAuthentication();

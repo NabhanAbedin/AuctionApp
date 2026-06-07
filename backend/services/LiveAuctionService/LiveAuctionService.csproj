@@ -18,6 +18,11 @@
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
     <PackageReference Include="Quartz" Version="3.18.1" />
     <PackageReference Include="Quartz.AspNetCore" Version="3.18.1" />
+    <PackageReference Include="RabbitMQ.Client" Version="7.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Messaging\Consumers\" />
   </ItemGroup>
 
 </Project>

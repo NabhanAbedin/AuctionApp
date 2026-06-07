@@ -5,6 +5,7 @@ using FinancialService.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,6 +56,19 @@ builder.Services.AddDbContext<FinancialServiceContext>(options =>
 
 builder.Services.AddControllers();
 
+builder.Services.AddSingleton<IConnection>(sp =>
+{
+    var factory = new ConnectionFactory
+    {
+        HostName = builder.Configuration["RabbitMQ:Host"],
+        Port = int.Parse(builder.Configuration["RabbitMQ:Port"] ?? "5672"),
+        UserName = builder.Configuration["RabbitMQ:Username"],
+        Password = builder.Configuration["RabbitMQ:Password"]
+    };
+
+    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+});
+
 builder.Services.AddScoped<IFinancesService, FinancesService>();
 
 var app = builder.Build();
@@ -68,6 +82,9 @@ app.UseExceptionHandler(errorApp =>
         await context.Response.WriteAsJsonAsync(new { error = "An unexpected error occurred" });
     });
 });
+
+var connection = app.Services.GetRequiredService<IConnection>();
+using var setupChannel = await connection.CreateChannelAsync();
 
 
 app.UseHttpsRedirection();

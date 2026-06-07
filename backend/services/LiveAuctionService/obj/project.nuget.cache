@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "9/7D9ZF/440=",
+  "dgSpecHash": "F84iWUmi26A=",
   "success": true,
   "projectFilePath": "/Users/nabhanabedin/Desktop/AuctionApp/backend/Services/LiveAuctionService/LiveAuctionService.csproj",
   "expectedPackageFiles": [
@@ -73,6 +73,7 @@
     "/Users/nabhanabedin/.nuget/packages/quartz.aspnetcore/3.18.1/quartz.aspnetcore.3.18.1.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/quartz.extensions.dependencyinjection/3.18.1/quartz.extensions.dependencyinjection.3.18.1.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/quartz.extensions.hosting/3.18.1/quartz.extensions.hosting.3.18.1.nupkg.sha512",
+    "/Users/nabhanabedin/.nuget/packages/rabbitmq.client/7.2.1/rabbitmq.client.7.2.1.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/system.buffers/4.6.0/system.buffers.4.6.0.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/system.codedom/6.0.0/system.codedom.6.0.0.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/system.collections.immutable/7.0.0/system.collections.immutable.7.0.0.nupkg.sha512",
@@ -90,7 +91,8 @@
     "/Users/nabhanabedin/.nuget/packages/system.runtime.compilerservices.unsafe/6.0.0/system.runtime.compilerservices.unsafe.6.0.0.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/system.text.encodings.web/8.0.0/system.text.encodings.web.8.0.0.nupkg.sha512",
     "/Users/nabhanabedin/.nuget/packages/system.text.json/9.0.10/system.text.json.9.0.10.nupkg.sha512",
-    "/Users/nabhanabedin/.nuget/packages/system.threading.channels/8.0.0/system.threading.channels.8.0.0.nupkg.sha512"
+    "/Users/nabhanabedin/.nuget/packages/system.threading.channels/8.0.0/system.threading.channels.8.0.0.nupkg.sha512",
+    "/Users/nabhanabedin/.nuget/packages/system.threading.ratelimiting/8.0.0/system.threading.ratelimiting.8.0.0.nupkg.sha512"
   ],
   "logs": []
 }

@@ -70,6 +70,10 @@
               "target": "Package",
               "version": "[9.0.4, )"
             },
+            "RabbitMQ.Client": {
+              "target": "Package",
+              "version": "[7.2.1, )"
+            },
             "System.IdentityModel.Tokens.Jwt": {
               "target": "Package",
               "version": "[8.18.0, )"

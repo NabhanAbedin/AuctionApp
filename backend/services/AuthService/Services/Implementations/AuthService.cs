@@ -7,6 +7,8 @@ using AuthService.Models.DTOs;
 using AuthService.Models.Entities;
 using AuthService.Services.Interfaces;
 using AuthService.Common;
+using AuthService.Messaging.Events;
+using AuthService.Messaging.Publishers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
@@ -16,11 +18,14 @@ public class AuthService : IAuthService
 {
     private readonly authServiceContext _context;
     private readonly IConfiguration _configuration;
+    private readonly INewUserEventPublisher _newUserEventPublisher;
 
-    public AuthService(authServiceContext context, IConfiguration configuration)
+    public AuthService(authServiceContext context, IConfiguration configuration,
+        INewUserEventPublisher newUserEventPublisher)
     {
         _context = context;
         _configuration = configuration;
+        _newUserEventPublisher = newUserEventPublisher;
     }
 
     public async Task<Result<LoginResultDto>> login(loginUserDto loginDetails)
@@ -71,8 +76,13 @@ public class AuthService : IAuthService
              Username = user.Username,
              Token = token
          };
-         
-         //publish event with event bus to finance service 
+
+         await _newUserEventPublisher.PublishNewUserAsync(new NewUserEvent
+         {
+             UserId = user.Id,
+             Username = user.Username,
+             CreatedAt = user.Created_at
+         }); 
 
          return Result<LoginResultDto>.Ok(result);
     }

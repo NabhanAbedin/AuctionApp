@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using CatalogService.Data;
+using CatalogService.Messaging.Consumers;
 using CatalogService.Messaging.Publishers;
 using CatalogService.Services.Implementations;
 using CatalogService.Services.Interfaces;
@@ -74,6 +75,7 @@ builder.Services.AddSingleton<IConnection>(sp =>
 
 builder.Services.AddScoped<ICatalogService, CatalogsService>();
 builder.Services.AddScoped<INewCatalogEventPublisher, NewCatalogEventPublisher>();
+builder.Services.AddHostedService<WinnersAuctionConsumer>();
 
 
 var app = builder.Build();

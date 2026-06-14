@@ -1,5 +1,6 @@
 using System.Text;
 using FinancialService.Data;
+using FinancialService.Messaging.Consumers;
 using FinancialService.Services.Implementations;
 using FinancialService.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -70,6 +71,7 @@ builder.Services.AddSingleton<IConnection>(sp =>
 });
 
 builder.Services.AddScoped<IFinancesService, FinancesService>();
+builder.Services.AddHostedService<NewUserConsumer>();
 
 var app = builder.Build();
 

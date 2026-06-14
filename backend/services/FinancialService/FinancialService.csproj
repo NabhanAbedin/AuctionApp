@@ -19,8 +19,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Messaging\Consumers\" />
-    <Folder Include="Messaging\Events\" />
     <Folder Include="Messaging\Publishers\" />
   </ItemGroup>
 

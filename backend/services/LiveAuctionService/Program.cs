@@ -2,6 +2,7 @@ using System.Text;
 using LiveAuctionService.Data;
 using LiveAuctionService.Hubs;
 using LiveAuctionService.Jobs;
+using LiveAuctionService.Messaging.Consumers;
 using LiveAuctionService.Messaging.Publishers;
 using LiveAuctionService.Repositories.Implementations;
 using LiveAuctionService.Repositories.Interfaces;
@@ -112,6 +113,7 @@ builder.Services.AddSingleton<IConnection>(sp =>
 builder.Services.AddScoped<ILiveBidRepository, LiveBidRepository>();
 builder.Services.AddScoped<ImessagesRepository, MessagesRepository>();
 builder.Services.AddScoped<IWinnersEventPublisher, WinnersEventPublisher>();
+builder.Services.AddHostedService<NewItemConsumer>();
 
 var app = builder.Build();
 

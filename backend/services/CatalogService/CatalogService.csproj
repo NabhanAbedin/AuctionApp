@@ -19,7 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Messaging\" />
+    <Folder Include="Messaging\Consumers\" />
     <Folder Include="Schedulers\" />
   </ItemGroup>
 

@@ -1,11 +1,13 @@
 using System.Text;
 using System.Text.Json.Serialization;
 using CatalogService.Data;
+using CatalogService.Messaging.Publishers;
 using CatalogService.Services.Implementations;
 using CatalogService.Services.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using RabbitMQ.Client;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -56,7 +58,22 @@ builder.Services.AddControllers()
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
+builder.Services.AddSingleton<IConnection>(sp =>
+{
+    var factory = new ConnectionFactory
+    {
+        HostName = builder.Configuration["RabbitMQ:Host"],
+        Port = int.Parse(builder.Configuration["RabbitMQ:Port"] ?? "5672"),
+        UserName = builder.Configuration["RabbitMQ:Username"],
+        Password = builder.Configuration["RabbitMQ:Password"]
+    };
+
+    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+});
+
+
 builder.Services.AddScoped<ICatalogService, CatalogsService>();
+builder.Services.AddScoped<INewCatalogEventPublisher, NewCatalogEventPublisher>();
 
 
 var app = builder.Build();
@@ -70,6 +87,23 @@ app.UseExceptionHandler(errorApp =>
         await context.Response.WriteAsJsonAsync(new { error = "An unexpected error occurred" });
     });
 });
+
+var connection = app.Services.GetRequiredService<IConnection>();
+using var setupChannel = await connection.CreateChannelAsync();
+
+await setupChannel.ExchangeDeclareAsync(
+    exchange: "catalog-items",
+    type: ExchangeType.Direct,
+    durable: true,
+    autoDelete: false
+);
+
+await setupChannel.QueueDeclareAsync("catalog-items.live-auctions", durable: true, exclusive: false);
+
+await setupChannel.QueueBindAsync("catalog-items.live-auctions", "catalog-items", routingKey: "catalog-items.insert");
+
+await setupChannel.CloseAsync();
+
 
 app.UseHttpsRedirection();
 app.UseAuthentication();

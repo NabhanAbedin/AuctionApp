@@ -1,0 +1,4 @@
+backend/services/AuthService/appsettings.Development.json
+backend/services/CatalogService/appsettings.Development.json
+backend/services/FinancialService/appsettings.Development.json
+backend/services/LiveAuctionService/appsettings.Development.json

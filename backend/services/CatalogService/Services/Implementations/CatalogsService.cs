@@ -1,5 +1,7 @@
 using CatalogService.Common;
 using CatalogService.Data;
+using CatalogService.Messaging.Events;
+using CatalogService.Messaging.Publishers;
 using CatalogService.Models.DTOs;
 using CatalogService.Models.Entities;
 using CatalogService.Services.Interfaces;
@@ -10,10 +12,13 @@ namespace CatalogService.Services.Implementations;
 public class CatalogsService : ICatalogService
 {
     private readonly CatalogServiceContext _context;
+    private readonly INewCatalogEventPublisher _catalogEventPublisher;
 
-    public CatalogsService(CatalogServiceContext context)
+    public CatalogsService(CatalogServiceContext context, INewCatalogEventPublisher catalogEventPublisher)
     {
         _context = context;
+        _catalogEventPublisher = catalogEventPublisher;
+
     }
     
     public async Task<Result<PagedCatalogResult>> GetCatalog(PaginationDto paginationDto)
@@ -97,6 +102,16 @@ public class CatalogsService : ICatalogService
 
         _context.Add(newCatlogItem);
         await _context.SaveChangesAsync();
+
+
+        await _catalogEventPublisher.PublishToLiveAuctionsAsync(new NewItemEvent
+        {
+            BidId = newCatlogItem.Id,
+            HostId = userId,
+            StartTime = newCatlogItem.StartTime,
+            EndTime = newCatlogItem.EndTime,
+            StartingBid = newCatlogItem.StartingBid
+        });
         
         return Result<Guid>.Ok(newCatlogItem.Id);
 

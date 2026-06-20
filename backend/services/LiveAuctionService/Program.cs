@@ -143,6 +143,16 @@ await setupChannel.QueueDeclareAsync("winners.finances", durable: true, exclusiv
 await setupChannel.QueueBindAsync("winners.catalog", "winners", routingKey: "winners.update.catalog");
 await setupChannel.QueueBindAsync("winners.finances", "winners", routingKey: "winners.update.finances");
 
+await setupChannel.ExchangeDeclareAsync(
+    exchange: "catalog-items",
+    type: ExchangeType.Direct,
+    durable: true,
+    autoDelete: false
+);
+
+await setupChannel.QueueDeclareAsync("catalog-items.live-auctions", durable: true, exclusive: false);
+await setupChannel.QueueBindAsync("catalog-items.live-auctions", "catalog-items", routingKey: "catalog-items.insert");
+
 await setupChannel.CloseAsync();
 
 // app.UseHttpsRedirection();

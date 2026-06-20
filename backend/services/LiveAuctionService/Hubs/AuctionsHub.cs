@@ -31,6 +31,7 @@ public class AuctionsHub : Hub
         if (!auctionResult.Success)
         {
             await Clients.Caller.SendAsync("error", "Auction not found");
+            Context.Abort();
             return;
         }
 
@@ -40,6 +41,7 @@ public class AuctionsHub : Hub
         if (now < auctionItem.StartTime || now > auctionItem.EndTime)
         {
             await Clients.Caller.SendAsync("error", "Auction is not active");
+            Context.Abort();
             return;
         }
 

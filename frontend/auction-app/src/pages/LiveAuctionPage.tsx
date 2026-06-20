@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { HubConnection } from '@microsoft/signalr';
 import { useAuth } from '../context/AuthContext';
@@ -61,23 +61,37 @@ export default function LiveAuctionPage() {
     toastTimer.current = setTimeout(() => setErrorToast(''), 4000);
   }
 
-  const setupConnection = useCallback(async () => {
+  useEffect(() => {
     if (!user || !bidId) return;
+
+    // Per-mount guard. StrictMode mounts → unmounts → remounts in dev, which would
+    // otherwise stop() the first connection mid-start and surface a spurious error.
+    let cancelled = false;
+
+    // Fetch catalog item (independent of the socket).
+    getCatalogItemById(bidId)
+      .then((item) => {
+        if (!cancelled) setCatalogItem(item);
+      })
+      .catch(() => {});
 
     const conn = createAuctionConnection(user.token);
     connectionRef.current = conn;
 
     conn.on('joinedRoom', (payload: IJoinedRoomPayload) => {
+      if (cancelled) return;
       setServerTime(payload.serverTime);
       setCurrentBid(payload.currentBid);
       setConnected(true);
     });
 
     conn.on('bidPlaced', (payload: IBidPlacedPayload) => {
+      if (cancelled) return;
       setCurrentBid(payload.amount);
     });
 
     conn.on('messageRecieved', (payload: IMessageReceivedPayload) => {
+      if (cancelled) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -92,35 +106,27 @@ export default function LiveAuctionPage() {
     });
 
     conn.on('error', (msg: string) => {
+      if (cancelled) return;
       showToast(msg);
     });
 
-    try {
-      await conn.start();
-      await conn.invoke('JoinRoom', bidId);
-    } catch {
-      setConnectError('Could not connect to auction. The auction may not be active yet.');
-    }
-  }, [user, bidId]);
-
-  useEffect(() => {
-    // Fetch catalog item and connect simultaneously
-    const catalogPromise = bidId ? getCatalogItemById(bidId) : Promise.reject('No id');
-    const connectPromise = setupConnection();
-
-    Promise.all([catalogPromise, connectPromise])
-      .then(([item]) => setCatalogItem(item))
-      .catch(() => {
-        // catalog fetch error handled separately below
-      });
-
-    // If catalog promise resolves alone
-    catalogPromise.then(setCatalogItem).catch(() => {});
+    (async () => {
+      try {
+        await conn.start();
+        await conn.invoke('JoinRoom', bidId);
+      } catch (err) {
+        // Ignore errors from a connection that was superseded by cleanup.
+        if (cancelled) return;
+        console.error('[live-auction] connect/join failed:', err);
+        setConnectError('Could not connect to auction. The auction may not be active yet.');
+      }
+    })();
 
     return () => {
-      connectionRef.current?.stop();
+      cancelled = true;
+      conn.stop();
     };
-  }, [bidId, setupConnection]);
+  }, [bidId, user]);
 
   // Scroll chat to bottom on new message
   useEffect(() => {
@@ -146,14 +152,24 @@ export default function LiveAuctionPage() {
 
   async function handlePlaceBid() {
     const amount = parseInt(bidInput, 10);
+    console.log('[live-auction] placing bid:', {
+      raw: bidInput,
+      amount,
+      currentBid,
+      bidId,
+      connectionState: connectionRef.current?.state,
+    });
     if (isNaN(amount) || amount <= (currentBid ?? 0)) {
+      console.warn('[live-auction] bid rejected by client validation');
       setBidValidationMsg('Place a bid higher than the current highest bid.');
       return;
     }
     setBidModalOpen(false);
     try {
       await connectionRef.current?.invoke('PlaceBid', bidId, amount);
-    } catch {
+      console.log('[live-auction] PlaceBid invoke resolved');
+    } catch (err) {
+      console.error('[live-auction] PlaceBid invoke failed:', err);
       showToast('Failed to place bid.');
     }
   }

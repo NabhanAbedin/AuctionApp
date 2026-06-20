@@ -93,8 +93,8 @@ public class CatalogsService : ICatalogService
             HostName = username,
             ItemName = creationInfo.ItemName,
             StartingBid = creationInfo.StartingBid,
-            StartTime = creationInfo.StartTime,
-            PostedDate = DateTime.UtcNow,
+            StartTime = DateTime.SpecifyKind(creationInfo.StartTime, DateTimeKind.Utc),
+            PostedDate = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc),
             Category = creationInfo.Category,
             EndTime = this.CreateEndTime(creationInfo.StartTime, creationInfo.Duration),
             Duration = creationInfo.Duration
@@ -134,7 +134,7 @@ public class CatalogsService : ICatalogService
     {
         if (duration < 1) duration = 1;
         else if (duration > 120) duration = 120;
-        
-        return startTime.AddMinutes(duration);
+
+        return DateTime.SpecifyKind(startTime.AddMinutes(duration), DateTimeKind.Utc);
     }
 }

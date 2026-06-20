@@ -2,6 +2,7 @@ using System.Text.Json;
 using FinancialService.Data;
 using FinancialService.Messaging.Events;
 using FinancialService.Models.Entities;
+using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
@@ -34,6 +35,14 @@ public class NewUserConsumer : BackgroundService
 
                 using var scope = _scopeFactory.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<FinancialServiceContext>();
+
+                var userExists = await context.UserBalances.FirstOrDefaultAsync(u => u.UserId == message.UserId);
+
+                if (userExists != null)
+                {
+                    await _channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
+                    return;
+                }
 
                 var userBalance = new UserBalance
                 {

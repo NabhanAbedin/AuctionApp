@@ -2,6 +2,7 @@ using System.Text.Json;
 using LiveAuctionService.Data;
 using LiveAuctionService.Messaging.Events;
 using LiveAuctionService.Models;
+using Microsoft.EntityFrameworkCore;
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
@@ -34,6 +35,14 @@ public class NewItemConsumer : BackgroundService
 
                 using var scope = _scopeFactory.CreateScope();
                 var context = scope.ServiceProvider.GetRequiredService<LiveAuctionServiceContext>();
+
+                var itemExists = await context.LiveAuctions.FirstOrDefaultAsync(i => i.AuctionId == message.BidId);
+
+                if (itemExists != null)
+                {
+                    await _channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false);
+                    return;
+                };
 
                 var liveAuction = new LiveAuction
                 {

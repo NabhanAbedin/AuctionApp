@@ -56,8 +56,9 @@ public class CatalogController : ControllerBase
 
         var result = await _service.CreateCatalogItem(createInfo, userId, username);
         if (!result.Success) return BadRequest(result.Error);
-        
-        return CreatedAtAction(nameof(GetItemById), new { id = result.Data }, null);
+
+        return CreatedAtAction(nameof(GetItemById), new { id = result.Data }, new { id = result.Data });
+
     }
 
     [HttpDelete("{id:guid}")]

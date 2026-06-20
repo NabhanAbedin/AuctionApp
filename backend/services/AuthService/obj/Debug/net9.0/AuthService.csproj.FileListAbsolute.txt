@@ -136,3 +136,5 @@
 /Users/nabhanabedin/Desktop/AuctionApp/backend/services/AuthService/obj/Debug/net9.0/AuthService.pdb
 /Users/nabhanabedin/Desktop/AuctionApp/backend/services/AuthService/obj/Debug/net9.0/AuthService.genruntimeconfig.cache
 /Users/nabhanabedin/Desktop/AuctionApp/backend/services/AuthService/obj/Debug/net9.0/ref/AuthService.dll
+/Users/nabhanabedin/Desktop/AuctionApp/backend/services/AuthService/bin/Debug/net9.0/RabbitMQ.Client.dll
+/Users/nabhanabedin/Desktop/AuctionApp/backend/services/AuthService/obj/Debug/net9.0/AuthService.sourcelink.json

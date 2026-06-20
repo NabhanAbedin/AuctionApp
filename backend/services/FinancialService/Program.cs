@@ -89,7 +89,7 @@ var connection = app.Services.GetRequiredService<IConnection>();
 using var setupChannel = await connection.CreateChannelAsync();
 
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 app.UseAuthentication();
 app.MapControllers();
 

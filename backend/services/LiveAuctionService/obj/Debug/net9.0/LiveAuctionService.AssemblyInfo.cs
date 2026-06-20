@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LiveAuctionService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+8b9ac03e475865e2f34586756cc371f6d853c22d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+2f17dff392230aed8113a2398edd1ad6d6b1ffa6")]
 [assembly: System.Reflection.AssemblyProductAttribute("LiveAuctionService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LiveAuctionService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

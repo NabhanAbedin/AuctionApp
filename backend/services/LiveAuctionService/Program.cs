@@ -145,7 +145,7 @@ await setupChannel.QueueBindAsync("winners.finances", "winners", routingKey: "wi
 
 await setupChannel.CloseAsync();
 
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 

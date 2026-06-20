@@ -1,0 +1,114 @@
+.catalog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.catalog-header h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+/* ── Search / Filter panel ── */
+.catalog-filters {
+  background: var(--white);
+  border: 1px solid var(--grey-border);
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: 2fr 1.5fr 1.5fr auto;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.catalog-filters .btn-primary {
+  height: 42px;
+}
+.catalog-filters .btn-ghost {
+  height: 42px;
+}
+
+/* ── Grid ── */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+/* ── Item Card ── */
+.item-card {
+  background: var(--grey-card);
+  border: 1px solid var(--grey-border);
+  border-radius: 6px;
+  padding: 20px;
+  cursor: pointer;
+  transition: box-shadow 0.18s, border-color 0.18s;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item-card:hover {
+  border-color: var(--teal);
+  box-shadow: 0 2px 10px rgba(0,137,123,0.12);
+}
+
+.item-card-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.item-card-category {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+  background: var(--teal-light);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.item-card-bid {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.item-card-bid span {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.item-card-time {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* ── Pagination ── */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.pagination-info {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ── Empty state ── */
+.catalog-empty {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--text-muted);
+  font-size: 15px;
+}

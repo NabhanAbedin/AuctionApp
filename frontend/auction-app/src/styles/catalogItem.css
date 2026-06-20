@@ -1,0 +1,111 @@
+.catalog-item-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 40px 24px;
+}
+
+.catalog-item-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: 'Roboto', sans-serif;
+  transition: color 0.15s;
+}
+
+.catalog-item-back:hover {
+  color: var(--teal);
+}
+
+.catalog-item-panel {
+  background: var(--white);
+  border: 1px solid var(--grey-border);
+  border-radius: 8px;
+  padding: 36px 40px;
+}
+
+.catalog-item-panel h1 {
+  font-size: 26px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.catalog-item-category {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--teal-dark);
+  background: var(--teal-light);
+  padding: 3px 10px;
+  border-radius: 3px;
+  margin-bottom: 24px;
+}
+
+.catalog-item-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 32px;
+  margin-bottom: 28px;
+}
+
+.catalog-item-detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.catalog-item-detail-row .detail-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.catalog-item-detail-row .detail-value {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.catalog-item-detail-row .detail-value.bid-amount {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--teal);
+}
+
+.catalog-item-actions {
+  margin-top: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--grey-border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.catalog-item-actions .btn-primary {
+  padding: 12px 32px;
+  font-size: 15px;
+}
+
+.catalog-item-status {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.catalog-item-status.active {
+  color: #2e7d32;
+  font-weight: 500;
+}
+
+.catalog-item-status.ended {
+  color: var(--error);
+}

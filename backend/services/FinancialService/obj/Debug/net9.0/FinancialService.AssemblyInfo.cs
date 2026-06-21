@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FinancialService")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd2f9531800cd627a15aba4ca0a2e4df7f15a3ee")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff94e819a3368018ae4a6777f16e2519be54ddef")]
 [assembly: System.Reflection.AssemblyProductAttribute("FinancialService")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FinancialService")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

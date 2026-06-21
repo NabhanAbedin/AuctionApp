@@ -13,11 +13,13 @@ public class WinnersFinancesConsumer : BackgroundService
     private readonly IConnection _connection;
     private readonly IServiceScopeFactory _scopeFactory;
     private IChannel _channel;
+    private ILogger<WinnersFinancesConsumer> _logger;
 
-    public WinnersFinancesConsumer(IConnection connection, IServiceScopeFactory scopeFactory)
+    public WinnersFinancesConsumer(IConnection connection, IServiceScopeFactory scopeFactory, ILogger<WinnersFinancesConsumer> logger)
     {
         _connection = connection;
         _scopeFactory = scopeFactory;
+        _logger = logger;
     }
     
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -32,6 +34,7 @@ public class WinnersFinancesConsumer : BackgroundService
             {
                 var body = ea.Body.ToArray();
                 var message = JsonSerializer.Deserialize<WinnersFinancesEvent>(body);
+                _logger.LogInformation("Recieved {message} at {Time}", message, DateTime.UtcNow);
 
                 var result = await this.UpdateFinancesTransactionAsync(message);
                 if (!result.Success)
@@ -41,6 +44,7 @@ public class WinnersFinancesConsumer : BackgroundService
                 }
 
                 await _channel.BasicAckAsync(ea.DeliveryTag, multiple: false);
+                _logger.LogInformation("Completed consumer for {id} at {Time}", message.AuctionHostId, DateTime.UtcNow);
 
             }
             catch (Exception e)
@@ -73,6 +77,7 @@ public class WinnersFinancesConsumer : BackgroundService
         using var transaction = await context.Database.BeginTransactionAsync();
         try
         {
+            _logger.LogInformation("Starting transaction for winner {winner} and host {host} at {Time}", message.UserId, message.AuctionHostId, DateTime.UtcNow);
             var winner = await context.UserBalances.FirstOrDefaultAsync(u => u.UserId == message.UserId);
             if (winner == null) return Result<bool>.Fail("winner does not exist");
 
@@ -83,6 +88,8 @@ public class WinnersFinancesConsumer : BackgroundService
             host.Balance += message.Amount;
 
             await context.SaveChangesAsync();
+            await transaction.CommitAsync();
+            
             return Result<bool>.Ok(true);
 
         }

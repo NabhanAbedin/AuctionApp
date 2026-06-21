@@ -72,6 +72,7 @@ builder.Services.AddSingleton<IConnection>(sp =>
 
 builder.Services.AddScoped<IFinancesService, FinancesService>();
 builder.Services.AddHostedService<NewUserConsumer>();
+builder.Services.AddHostedService<WinnersFinancesConsumer>();
 
 var app = builder.Build();
 

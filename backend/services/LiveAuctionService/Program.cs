@@ -84,18 +84,20 @@ builder.Services.AddQuartz(q =>
     q.AddTrigger(opts => opts
         .ForJob(CleanupJobKey)
         .WithIdentity("CleanupJob-trigger")
-        .WithCronSchedule("0 0 * * * ?")
+        .WithCronSchedule("0/30 * * * * ?")
     );
     
     var SendAuctionsToServicesJobKey = new JobKey("SendAuctionsToServicesJob");
     q.AddJob<SendAuctionsToServicesJob>(opts => opts.WithIdentity(SendAuctionsToServicesJobKey));
     q.AddTrigger(opts => opts
         .ForJob(SendAuctionsToServicesJobKey)
-        .WithIdentity("CleanupJob-trigger")
-        .WithCronSchedule("0 0 8 * * ?")
+        .WithIdentity("sendAuctionsToServicesJob-trigger")
+        .WithCronSchedule("0/15 * * * * ?")
     );
 
 });
+
+builder.Services.AddQuartzHostedService(opts => opts.WaitForJobsToComplete = true);
 
 
 builder.Services.AddSingleton<IConnection>(sp =>

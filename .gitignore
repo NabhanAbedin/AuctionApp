@@ -4,3 +4,4 @@ backend/services/FinancialService/appsettings.Development.json
 backend/services/LiveAuctionService/appsettings.Development.json
 frontend/auction-app/.env.development
 frontend/auction-app/.env.production
+.env

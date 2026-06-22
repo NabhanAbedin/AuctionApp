@@ -115,6 +115,12 @@ await setupChannel.QueueBindAsync("winners.catalog", "winners", routingKey: "win
 
 await setupChannel.CloseAsync();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<CatalogServiceContext>();
+    db.Database.Migrate();
+}
+
 
 // app.UseHttpsRedirection();
 app.UseAuthentication();

@@ -93,6 +93,12 @@ await setupChannel.QueueBindAsync("users.finances", "users", routingKey: "users.
 
 await setupChannel.CloseAsync();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<authServiceContext>();
+    db.Database.Migrate();
+}
+
 
 app.UseAuthentication();
 app.UseAuthorization();

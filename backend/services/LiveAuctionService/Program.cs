@@ -157,6 +157,12 @@ await setupChannel.QueueBindAsync("catalog-items.live-auctions", "catalog-items"
 
 await setupChannel.CloseAsync();
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LiveAuctionServiceContext>();
+    db.Database.Migrate();
+}
+
 // app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();

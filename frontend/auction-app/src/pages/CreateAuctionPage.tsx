@@ -61,6 +61,7 @@ export default function CreateAuctionPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSubmitError('');
+    if (!user) return;
     if (!validate()) return;
 
     const dto: CatalogCreateDto = {

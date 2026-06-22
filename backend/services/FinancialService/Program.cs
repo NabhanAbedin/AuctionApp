@@ -90,6 +90,29 @@ var connection = app.Services.GetRequiredService<IConnection>();
 using var setupChannel = await connection.CreateChannelAsync();
 
 
+await setupChannel.ExchangeDeclareAsync(
+    exchange: "winners",
+    type: ExchangeType.Direct,
+    durable: true,
+    autoDelete: false
+);
+
+await setupChannel.QueueDeclareAsync("winners.catalog", durable: true, exclusive: false);
+await setupChannel.QueueDeclareAsync("winners.finances", durable: true, exclusive: false);
+
+await setupChannel.ExchangeDeclareAsync(
+    exchange: "users",
+    type: ExchangeType.Direct,
+    durable: true,
+    autoDelete: false
+);
+
+await setupChannel.QueueDeclareAsync("users.finances", durable: true, exclusive: false, autoDelete: false);
+await setupChannel.QueueBindAsync("users.finances", "users", routingKey: "users.created.finances");
+
+await setupChannel.CloseAsync();
+
+
 // app.UseHttpsRedirection();
 app.UseAuthentication();
 app.MapControllers();

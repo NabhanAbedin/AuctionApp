@@ -115,3 +115,6 @@ Brings up all four services, their databases, RabbitMQ, NGINX, and the frontend.
 
 This was built to demonstrate distributed-systems thinking, not because the app needed it. For an auction platform at this scale, a monolithic deployment with one EC2, one RDS, and ACID transactions would be cheaper, more available, and easier to work with. Microservices become the right choice when business domains have separate teams and independent deployment needs and neither of which applies here.
 
+## Full Details
+If you are interested in seeing a more in depth analysis of this application, I have included a full documentation that includes diagrams that help visualize this app. 
+https://docs.google.com/document/d/1QUlmSdowsJAyO0FTST2fgTMduAKZ_L9q039lZqg7cWo/edit?usp=sharing
